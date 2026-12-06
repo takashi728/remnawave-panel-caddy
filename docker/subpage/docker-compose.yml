@@ -1,0 +1,23 @@
+services:
+  remnawave-subscription-page:
+    image: remnawave/subscription-page:8.0.0
+    container_name: remnawave-subscription-page
+    hostname: remnawave-subscription-page
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "127.0.0.1:3010:${APP_PORT:-3010}"
+
+  caddy:
+    image: caddy:2.11.9
+    container_name: remnawave-subpage-caddy
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      GODEBUG: "multipathtcp=0"
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./caddy_data:/data
+      - ./caddy_config:/config
+    depends_on:
+      - remnawave-subscription-page

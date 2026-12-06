@@ -1,0 +1,32 @@
+# Requires a Caddy binary built with the Cloudflare DNS module (github.com/caddy-dns/cloudflare)
+# and CF_API_TOKEN set in /opt/remnawave-panel/.env.
+{
+	email {{EMAIL}}
+	admin off
+	auto_https disable_redirects
+}
+
+https://{{PANEL_DOMAIN}} {
+	encode zstd gzip
+
+	tls {
+		dns cloudflare {env.CF_API_TOKEN}
+	}
+
+	@waf_ok header X-Origin-Secret {{WAF_ORIGIN_SECRET}}
+	handle @waf_ok {
+		reverse_proxy 127.0.0.1:3000 {
+			header_up Host {host}
+			header_up X-Real-IP {remote_host}
+		}
+	}
+
+	handle {
+		abort
+	}
+}
+
+:443 {
+	tls internal
+	abort
+}

@@ -1,0 +1,12 @@
+{
+	email {{EMAIL}}
+	admin off
+}
+
+{{SUB_DOMAIN}} {
+	encode zstd gzip
+
+	reverse_proxy 127.0.0.1:3010 {
+		header_up X-Real-IP {remote_host}
+	}
+}

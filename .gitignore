@@ -1,0 +1,9 @@
+certs/
+caddy_data/
+caddy_config/
+postgres_data/
+valkey_data/
+backups/
+.env
+*.log
+*.sql.gz
